@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHITE DRAGON</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* Video Container */
+        .video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #hero-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Vignette Overlay */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(ellipse at center, transparent 0%, transparent 50%, rgba(0,0,0,0.3) 100%);
+        }
+
+        /* Title Overlay - Appears briefly */
+        .title-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+            opacity: 0;
+            animation: titleFade 4s ease-out 0.5s forwards;
+        }
+
+        .title-overlay h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(3rem, 12vw, 10rem);
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 
+                0 0 20px rgba(255,255,255,0.8),
+                0 0 40px rgba(200,220,255,0.6),
+                0 0 80px rgba(150,180,255,0.4),
+                0 0 120px rgba(100,150,255,0.3);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .title-overlay .subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(0.8rem, 2vw, 1.5rem);
+            font-weight: 300;
+            color: rgba(200,220,255,0.8);
+            letter-spacing: 1em;
+            text-transform: uppercase;
+            margin-top: 1rem;
+        }
+
+        @keyframes titleFade {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 
+                    0 0 20px rgba(255,255,255,0.8),
+                    0 0 40px rgba(200,220,255,0.6),
+                    0 0 80px rgba(150,180,255,0.4),
+                    0 0 120px rgba(100,150,255,0.3);
+            }
+            to {
+                text-shadow: 
+                    0 0 30px rgba(255,255,255,1),
+                    0 0 60px rgba(200,220,255,0.8),
+                    0 0 100px rgba(150,180,255,0.6),
+                    0 0 150px rgba(100,150,255,0.5);
+            }
+        }
+
+        /* CA Section */
+        .ca-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 20;
+            padding: 3rem 2rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 50%, transparent 100%);
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .ca-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .ca-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .ca-label {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+            font-weight: 400;
+            color: rgba(200,220,255,0.6);
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            animation: labelPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes labelPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .ca-address-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .ca-address {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(0.7rem, 2.5vw, 1.4rem);
+            font-weight: 500;
+            color: #fff;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(200,220,255,0.2);
+            padding: 1.2rem 2rem;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            word-break: break-all;
+        }
+
+        .ca-address::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200,220,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .ca-address:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(200,220,255,0.5);
+            box-shadow: 
+                0 0 30px rgba(200,220,255,0.2),
+                inset 0 0 30px rgba(200,220,255,0.05);
+        }
+
+        .ca-address:hover::before {
+            left: 100%;
+        }
+
+        .copy-hint {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.8rem;
+            color: rgba(200,220,255,0.4);
+            margin-top: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .copy-hint.copied {
+            color: rgba(100,255,150,0.8);
+        }
+
+        /* Dragon Logo */
+        .dragon-icon {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            opacity: 0;
+            animation: logoFadeIn 2s ease-out 1s forwards;
+        }
+
+        .dragon-icon svg {
+            width: 60px;
+            height: 60px;
+            filter: drop-shadow(0 0 20px rgba(200,220,255,0.5));
+        }
+
+        @keyframes logoFadeIn {
+            to { opacity: 0.8; }
+        }
+
+        /* Corner Accents */
+        .corner-accent {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            z-index: 5;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .corner-accent.top-left {
+            top: 20px;
+            left: 20px;
+            border-top: 1px solid rgba(200,220,255,0.5);
+            border-left: 1px solid rgba(200,220,255,0.5);
+        }
+
+        .corner-accent.top-right {
+            top: 20px;
+            right: 20px;
+            border-top: 1px solid rgba(200,220,255,0.5);
+            border-right: 1px solid rgba(200,220,255,0.5);
+        }
+
+        .corner-accent.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-bottom: 1px solid rgba(200,220,255,0.5);
+            border-left: 1px solid rgba(200,220,255,0.5);
+        }
+
+        .corner-accent.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-bottom: 1px solid rgba(200,220,255,0.5);
+            border-right: 1px solid rgba(200,220,255,0.5);
+        }
+
+        /* Particle Effect */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(200,220,255,0.6);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 25;
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(200,220,255,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2s forwards;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(200,220,255,0.1);
+            border-color: rgba(200,220,255,0.6);
+        }
+
+        .sound-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: rgba(200,220,255,0.8);
+        }
+
+        .sound-toggle.muted svg.sound-on,
+        .sound-toggle:not(.muted) svg.sound-off {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Lore Section */
+        .lore-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 30;
+            background: linear-gradient(180deg, 
+                rgba(0,0,0,0.97) 0%, 
+                rgba(5,10,20,0.98) 50%,
+                rgba(0,0,0,0.99) 100%);
+            opacity: 0;
+            visibility: hidden;
+            overflow-y: auto;
+            transition: all 0.8s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+        }
+
+        .lore-section.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lore-content {
+            max-width: 700px;
+            text-align: center;
+        }
+
+        .lore-header {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .sighting-image {
+            position: relative;
+            margin-bottom: 2.5rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .sighting-image img {
+            width: 100%;
+            border: 1px solid rgba(200,220,255,0.2);
+            filter: contrast(1.1) brightness(0.95);
+            transition: all 0.4s ease;
+        }
+
+        .sighting-image:hover img {
+            filter: contrast(1.15) brightness(1);
+            border-color: rgba(200,220,255,0.4);
+        }
+
+        .sighting-image::before {
+            content: 'LEAKED FOOTAGE - FRAME 2847';
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: rgba(255,60,60,0.9);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            padding: 0.4rem 0.8rem;
+            z-index: 2;
+        }
+
+        .sighting-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0,0,0,0.03) 0px,
+                    rgba(0,0,0,0.03) 1px,
+                    transparent 1px,
+                    transparent 3px
+                );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+
+        .image-caption {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            color: rgba(200,220,255,0.5);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-top: 0.8rem;
+            text-align: center;
+        }
+
+        .classified-stamp {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(255,80,80,0.9);
+            letter-spacing: 0.4em;
+            padding: 0.5rem 1.5rem;
+            border: 1px solid rgba(255,80,80,0.5);
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            position: relative;
+            animation: stampFlicker 3s infinite;
+        }
+
+        .classified-stamp::before {
+            content: '◈';
+            margin-right: 0.5rem;
+        }
+
+        .classified-stamp::after {
+            content: '◈';
+            margin-left: 0.5rem;
+        }
+
+        @keyframes stampFlicker {
+            0%, 90%, 100% { opacity: 1; }
+            92%, 94%, 96% { opacity: 0.5; }
+        }
+
+        .lore-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3em;
+            text-shadow: 
+                0 0 30px rgba(200,220,255,0.5),
+                0 0 60px rgba(150,180,255,0.3);
+        }
+
+        .lore-text {
+            margin-bottom: 3rem;
+        }
+
+        .lore-text p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 400;
+            color: rgba(200,210,230,0.85);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .lore-text .highlight {
+            color: rgba(180,220,255,1);
+            font-weight: 600;
+        }
+
+        .lore-text .redacted {
+            background: linear-gradient(90deg, rgba(255,80,80,0.3), rgba(255,80,80,0.2));
+            padding: 0.1rem 0.5rem;
+            border-left: 2px solid rgba(255,80,80,0.6);
+            color: rgba(255,200,200,0.9);
+        }
+
+        .evidence-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.2rem 2.5rem;
+            background: linear-gradient(135deg, rgba(200,220,255,0.1), rgba(200,220,255,0.05));
+            border: 1px solid rgba(200,220,255,0.3);
+            border-radius: 4px;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .evidence-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200,220,255,0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .evidence-link:hover {
+            background: linear-gradient(135deg, rgba(200,220,255,0.2), rgba(200,220,255,0.1));
+            border-color: rgba(200,220,255,0.6);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 40px rgba(200,220,255,0.2),
+                0 0 60px rgba(200,220,255,0.1);
+        }
+
+        .evidence-link:hover::before {
+            left: 100%;
+        }
+
+        .link-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: rgba(200,220,255,0.8);
+        }
+
+        .link-text {
+            color: rgba(200,220,255,0.9);
+        }
+
+        .link-arrow {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .evidence-link:hover .link-arrow {
+            transform: translateX(5px);
+        }
+
+        .lore-ca {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(200,220,255,0.1);
+        }
+
+        .lore-ca-label {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+            font-weight: 400;
+            color: rgba(200,220,255,0.5);
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .lore-ca-address {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(0.65rem, 2vw, 1.1rem);
+            font-weight: 500;
+            color: #fff;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(200,220,255,0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            word-break: break-all;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lore-ca-address::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200,220,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .lore-ca-address:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(200,220,255,0.4);
+            box-shadow: 0 0 30px rgba(200,220,255,0.15);
+        }
+
+        .lore-ca-address:hover::before {
+            left: 100%;
+        }
+
+        .lore-copy-hint {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            color: rgba(200,220,255,0.35);
+            margin-top: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .lore-copy-hint.copied {
+            color: rgba(100,255,150,0.8);
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-indicator:hover {
+            opacity: 1;
+        }
+
+        .scroll-indicator span:first-child {
+            font-size: 1.5rem;
+            color: rgba(200,220,255,0.8);
+            animation: bounceUp 1.5s infinite;
+        }
+
+        .scroll-text {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            color: rgba(200,220,255,0.6);
+        }
+
+        @keyframes bounceUp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.03) 0px,
+                rgba(0,0,0,0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            opacity: 0.5;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: rgba(200,220,255,0.8);
+            letter-spacing: 0.5em;
+            animation: loadingPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(200,220,255,0.2);
+            margin-top: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            left: -50%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200,220,255,0.8), transparent);
+            animation: loadingSlide 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingSlide {
+            0% { left: -50%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">AWAKENING</div>
+        <div class="loading-bar"></div>
+    </div>
+
+    <!-- Video Background -->
+    <div class="video-container">
+        <video id="hero-video" muted playsinline>
+            <source src="dragon.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Visual Effects -->
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Corner Accents -->
+    <div class="corner-accent top-left"></div>
+    <div class="corner-accent top-right"></div>
+    <div class="corner-accent bottom-left"></div>
+    <div class="corner-accent bottom-right"></div>
+
+    <!-- Dragon Logo -->
+    <div class="dragon-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 5L60 25L80 20L70 40L95 50L70 60L80 80L60 75L50 95L40 75L20 80L30 60L5 50L30 40L20 20L40 25L50 5Z" 
+                  fill="none" 
+                  stroke="rgba(200,220,255,0.8)" 
+                  stroke-width="1.5"/>
+            <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(200,220,255,0.5)" stroke-width="1"/>
+            <circle cx="50" cy="50" r="5" fill="rgba(200,220,255,0.8)"/>
+        </svg>
+    </div>
+
+    <!-- Title Overlay -->
+    <div class="title-overlay" id="titleOverlay">
+        <h1>White Dragon</h1>
+        <div class="subtitle">The Awakening</div>
+    </div>
+
+    <!-- CA Section -->
+    <div class="ca-section" id="caSection">
+        <div class="ca-content">
+            <div class="ca-label">Contract Address</div>
+            <div class="ca-address-wrapper">
+                <div class="ca-address" id="caAddress" onclick="copyCA()">
+                    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+                </div>
+            </div>
+            <div class="copy-hint" id="copyHint">Click to copy</div>
+        </div>
+    </div>
+
+    <!-- Lore Section -->
+    <div class="lore-section" id="loreSection">
+        <div class="lore-content">
+            <div class="lore-header">
+                <div class="classified-stamp">CLASSIFIED</div>
+                <h2>THE LEAK</h2>
+            </div>
+            <div class="sighting-image">
+                <img src="whitedr.png" alt="White Dragon Sighting">
+                <div class="image-caption">Sighting captured in rural China — Location Redacted</div>
+            </div>
+            <div class="lore-text">
+                <p>In a shocking video that was leaked by a Chinese news outlet, a white dragon can be seen kept in captivity.</p>
+                <p>There are many legends of dragons in the Far East. These mythical creatures are said to be <span class="highlight">Guardians of the Land</span>.</p>
+                <p>For many centuries these beasts were thought to be extinct, but over the past few years evidence is emerging from all over the world that proves <span class="highlight">these creatures are real</span>.</p>
+                <p>In this new video that was leaked by a popular media outlet from China, we see a dragon captured and being held in captivity at a <span class="redacted">secret government facility</span>.</p>
+            </div>
+            <a href="https://www.instagram.com/reel/DTU_wmrimIa/?igsh=cjVtemh0eTZvZ256" target="_blank" rel="noopener" class="evidence-link">
+                <span class="link-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </span>
+                <span class="link-text">VIEW LEAKED FOOTAGE</span>
+                <span class="link-arrow">→</span>
+            </a>
+            
+            <div class="lore-ca">
+                <div class="lore-ca-label">Contract Address</div>
+                <div class="lore-ca-address" id="loreCAAddress" onclick="copyLoreCA()">
+                    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+                </div>
+                <div class="lore-copy-hint" id="loreCopyHint">Click to copy</div>
+            </div>
+        </div>
+        <div class="scroll-indicator" id="scrollUp" onclick="scrollToTop()">
+            <span>↑</span>
+            <span class="scroll-text">REPLAY</span>
+        </div>
+    </div>
+
+    <!-- Sound Toggle -->
+    <button class="sound-toggle muted" id="soundToggle" onclick="toggleSound()">
+        <svg class="sound-on" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg class="sound-off" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </button>
+
+    <script>
+        const video = document.getElementById('hero-video');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const caSection = document.getElementById('caSection');
+        const loreSection = document.getElementById('loreSection');
+        const soundToggle = document.getElementById('soundToggle');
+        const particles = document.getElementById('particles');
+
+        // Create particles
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particles.appendChild(particle);
+        }
+
+        // Video loading and playback
+        video.addEventListener('canplaythrough', () => {
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                video.play();
+            }, 500);
+        });
+
+        // Show CA at video end, then lore after delay
+        video.addEventListener('ended', () => {
+            caSection.classList.add('visible');
+            setTimeout(() => {
+                loreSection.classList.add('visible');
+            }, 3000);
+        });
+
+        // Also show CA when video is near end (as backup)
+        video.addEventListener('timeupdate', () => {
+            if (video.duration - video.currentTime < 0.5) {
+                caSection.classList.add('visible');
+            }
+        });
+
+        // Scroll to top / replay
+        function scrollToTop() {
+            loreSection.classList.remove('visible');
+            caSection.classList.remove('visible');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        // Sound toggle
+        function toggleSound() {
+            if (video.muted) {
+                video.muted = false;
+                soundToggle.classList.remove('muted');
+            } else {
+                video.muted = true;
+                soundToggle.classList.add('muted');
+            }
+        }
+
+        // Copy CA
+        function copyCA() {
+            const ca = document.getElementById('caAddress').textContent;
+            navigator.clipboard.writeText(ca).then(() => {
+                const hint = document.getElementById('copyHint');
+                hint.textContent = 'Copied!';
+                hint.classList.add('copied');
+                setTimeout(() => {
+                    hint.textContent = 'Click to copy';
+                    hint.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Copy Lore CA
+        function copyLoreCA() {
+            const ca = document.getElementById('loreCAAddress').textContent;
+            navigator.clipboard.writeText(ca).then(() => {
+                const hint = document.getElementById('loreCopyHint');
+                hint.textContent = 'Copied!';
+                hint.classList.add('copied');
+                setTimeout(() => {
+                    hint.textContent = 'Click to copy';
+                    hint.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Fallback: if video doesn't load, hide loading after timeout
+        setTimeout(() => {
+            if (!loadingScreen.classList.contains('hidden')) {
+                loadingScreen.classList.add('hidden');
+                video.play().catch(() => {
+                    // Video couldn't autoplay, show CA anyway
+                    caSection.classList.add('visible');
+                });
+            }
+        }, 5000);
+
+        // Allow click to unmute (for autoplay policies)
+        document.body.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
